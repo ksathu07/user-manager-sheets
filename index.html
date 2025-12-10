@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<title>User Manager</title>
+</head>
+<body>
+<h1>Simple User Management (HTML + Google Sheets)</h1>
+<!-- Create / Update Form -->
+<h3>Add / Update User</h3>
+<form id="userForm">
+<label>ID (only for update/delete):</label>
+<input type="number" id="id"><br><br>
+<label>Name:</label>
+<input type="text" id="name" required><br><br>
+<label>Email:</label>
+<input type="email" id="email" required><br><br>
+<label>Role:</label>
+<input type="text" id="role" required><br><br>
+<button type="button" onclick="createUser()">Create</button>
+<button type="button" onclick="updateUser()">Update</button>
+<button type="button" onclick="deleteUser()">Delete</button>
+</form>
+<p id="msg"></p>
+<!-- Users Table -->
+<h3>All Users</h3>
+<table border="1" id="usersTable">
+<thead>
+<tr>
+<th>ID</th><th>Name</th><th>Email</th><th>Role</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+<script>
+function showMessage(text) {
+document.getElementById('msg').innerText = text;
+loadUsers();
+}
+function createUser() {
+const user = {
+name: document.getElementById('name').value,
+email: document.getElementById('email').value,
+role: document.getElementById('role').value
+};
+google.script.run.withSuccessHandler(showMessage).addUser(user);
+}
+function updateUser() {
+const user = {
+id: document.getElementById('id').value,
+name: document.getElementById('name').value,
+email: document.getElementById('email').value,
+role: document.getElementById('role').value
+};
+google.script.run.withSuccessHandler(showMessage).updateUser(user);
+}
+function deleteUser() {
+const id = document.getElementById('id').value;
+google.script.run.withSuccessHandler(showMessage).deleteUser(id);
+}
+function loadUsers() {
+google.script.run.withSuccessHandler(function(users) {
+const tbody = document.querySelector('#usersTable tbody');
+tbody.innerHTML = '';
+users.forEach(function(u) {
+const tr = document.createElement('tr');
+tr.innerHTML =
+'<td>' + u.id + '</td>' +
+'<td>' + u.name + '</td>' +
+'<td>' + u.email + '</td>' +
+'<td>' + u.role + '</td>';
+tbody.appendChild(tr);
+});
+}).getUsers();
+}
+// load users when page opens
+window.onload = loadUsers;
+</script>
+</body>
+</html>
